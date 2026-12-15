@@ -12,7 +12,10 @@ async function init() {
     return;
   }
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) { location.href = "/auth.html"; return; }
+ if (!user) {
+  location.href = `${import.meta.env.BASE_URL}auth.html`;
+  return;
+}
   const id = qs("id");
   let entry = null;
   if (id) {
@@ -71,7 +74,7 @@ async function init() {
       : await supabase.from("entries").insert(payload).select("id").single();
     const notice = app.querySelector("[data-notice]");
     if (result.error) { notice.textContent = getErrorMessage(result.error); return; }
-    location.href = `/entry.html?id=${encodeURIComponent(result.data.id)}`;
+    location.href = `${import.meta.env.BASE_URL}entry.html?id=${encodeURIComponent(result.data.id)}`;
   });
 }
 init();
