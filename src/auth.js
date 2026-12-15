@@ -1,3 +1,4 @@
+
 import "./style.css";
 import "./auth.css";
 import { supabase } from "./supabaseClient.js";
@@ -6,6 +7,11 @@ import { escapeHTML, getErrorMessage } from "./utils.js";
 
 const app = document.querySelector("#app");
 let mode = "login";
+
+const profileUrl = new URL(
+  `${import.meta.env.BASE_URL}profile.html`,
+  location.origin
+).href;
 
 function render() {
   app.innerHTML = shell(`
@@ -52,14 +58,14 @@ async function submitAuth(event) {
       if (!nickname) throw new Error("请填写昵称。");
       const { error } = await supabase.auth.signUp({
         email, password,
-        options: { data: { nickname }, emailRedirectTo: `${location.origin}/profile.html` }
+        options: { data: { nickname }, emailRedirectTo: profileUrl }
       });
       if (error) throw error;
       notice.textContent = "注册请求已提交。如果项目启用了邮箱确认，请先打开确认邮件，再回来登录。";
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      location.href = "/profile.html";
+      location.href = profileUrl;
     }
   } catch (error) {
     notice.textContent = getErrorMessage(error);
@@ -74,7 +80,7 @@ async function resetPassword() {
   if (!email) { notice.textContent = "请先填写邮箱，再点击重置密码。"; return; }
   if (!supabase) { notice.textContent = "请先配置 Supabase。"; return; }
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${location.origin}/profile.html`
+    redirectTo: profileUrl
   });
   notice.textContent = error ? getErrorMessage(error) : "如果该邮箱已注册，你会收到密码重置邮件。";
 }
