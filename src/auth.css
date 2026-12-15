@@ -1,0 +1,14 @@
+ .auth-layout { display: grid; grid-template-columns: 1fr minmax(300px, 430px); gap: 8vw; align-items: center; padding: 38px 2vw 70px; }
+.auth-intro h1 { font-size: clamp(36px, 5vw, 54px); }
+.auth-intro p:last-child { max-width: 390px; color: var(--muted); line-height: 2; font-size: 14px; }
+.auth-tabs { display: flex; gap: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.auth-tabs button, .text-button { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 8px 12px; }
+.auth-tabs button.selected { color: var(--lavender-dark); background: #f2edf5; border-radius: 999px; }
+.text-button { padding-left: 0; font-size: 12px; }
+.profile-panel { max-width: 700px; }
+.profile-top { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.profile-top .avatar { width: 62px; height: 62px; font-size: 24px; }
+.profile-top h2 { margin: 0 0 5px; font: 500 22px "Noto Serif SC", serif; }
+.avatar-upload { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 10px; }
+.profile-actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+@media (max-width: 760px) { .auth-layout { grid-template-columns: 1fr; gap: 25px; padding-top: 12px; } }
