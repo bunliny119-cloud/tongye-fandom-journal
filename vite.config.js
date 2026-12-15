@@ -1,8 +1,10 @@
-
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+
 export default defineConfig({
+  base: isGitHubPages ? "/tongye-fandom-journal/" : "/",
   server: {
     host: "localhost",
     port: 5173
