@@ -6,6 +6,13 @@ import { escapeHTML, formatDate } from "./utils.js";
 
 const app = document.querySelector("#app");
 
+// GitHub Pages 项目路径
+const BASE = "/tongye-fandom-journal/";
+
+function pageUrl(path = "") {
+  return `${BASE}${path}`;
+}
+
 async function init() {
   if (!supabase) {
     app.innerHTML = shell(`
@@ -24,7 +31,7 @@ async function init() {
       <section class="empty-state">
         <h1>请先登录</h1>
         <p>登录后即可查看自己的收藏。</p>
-        <a class="button" href="/auth.html">登录 / 注册</a>
+        <a class="button" href="${pageUrl("auth.html")}">登录 / 注册</a>
       </section>
     `, "bookmarks");
     return;
@@ -54,7 +61,7 @@ async function init() {
       <section class="empty-state">
         <h1>我的收藏</h1>
         <p>这里还没有收藏的作品。</p>
-        <a href="/archive.html">去公开档案看看</a>
+        <a href="${pageUrl("archive.html")}">去公开档案看看</a>
       </section>
     `, "bookmarks");
     return;
@@ -117,8 +124,10 @@ async function init() {
 
           return `
             <article class="entry-card">
-              <a class="entry-card-link"
-                 href="/entry.html?id=${encodeURIComponent(entry.id)}">
+              <a
+                class="entry-card-link"
+                href="${pageUrl(`entry.html?id=${encodeURIComponent(entry.id)}`)}"
+              >
                 <div class="author-line">
                   ${avatar(author?.avatar_url, author?.nickname || "同")}
                   <span>${escapeHTML(author?.nickname || "同页创作者")}</span>
@@ -182,7 +191,7 @@ async function init() {
           <section class="empty-state">
             <h1>我的收藏</h1>
             <p>这里还没有收藏的作品。</p>
-            <a href="/archive.html">去公开档案看看</a>
+            <a href="${pageUrl("archive.html")}">去公开档案看看</a>
           </section>
         `, "bookmarks");
       }
