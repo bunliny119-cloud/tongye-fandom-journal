@@ -6,6 +6,17 @@ import { escapeHTML, formatDate, getErrorMessage, qs } from "./utils.js";
 
 const app = document.querySelector("#app");
 
+// GitHub Pages 项目路径
+const BASE = "/tongye-fandom-journal/";
+
+function archiveUrl() {
+  return `${BASE}archive.html`;
+}
+
+function editorUrl(id) {
+  return `${BASE}editor.html?id=${encodeURIComponent(id)}`;
+}
+
 async function init() {
   const id = qs("id");
 
@@ -13,7 +24,7 @@ async function init() {
     app.innerHTML = shell(`
       <section class="empty-state">
         <h1>找不到这篇记录</h1>
-        <a href="/archive.html">返回公开档案</a>
+        <a href="${archiveUrl()}">返回公开档案</a>
       </section>
     `);
     return;
@@ -32,7 +43,7 @@ async function init() {
       <section class="empty-state">
         <h1>这篇记录暂时无法访问</h1>
         <p>它可能已被作者设为私密，或已经不存在。</p>
-        <a href="/archive.html">返回公开档案</a>
+        <a href="${archiveUrl()}">返回公开档案</a>
       </section>
     `);
     return;
@@ -47,7 +58,7 @@ async function init() {
     app.innerHTML = shell(`
       <section class="empty-state">
         <h1>这篇记录仅作者可见</h1>
-        <a href="/archive.html">返回公开档案</a>
+        <a href="${archiveUrl()}">返回公开档案</a>
       </section>
     `);
     return;
@@ -107,20 +118,20 @@ async function init() {
       </div>
 
       ${user && isPublicPublished ? `
-  <button
-    class="button secondary"
-    id="bookmark-button"
-    type="button"
-  >
-    ${isBookmarked ? "取消收藏" : "☆ 收藏"}
-  </button>
-  <p id="bookmark-message" class="form-message" aria-live="polite"></p>
-` : ""}
+        <button
+          class="button secondary"
+          id="bookmark-button"
+          type="button"
+        >
+          ${isBookmarked ? "取消收藏" : "☆ 收藏"}
+        </button>
+        <p id="bookmark-message" class="form-message" aria-live="polite"></p>
+      ` : ""}
 
       ${isOwner ? `
         <a
           class="button secondary"
-          href="/editor.html?id=${encodeURIComponent(entry.id)}"
+          href="${editorUrl(entry.id)}"
         >
           编辑这篇记录
         </a>
