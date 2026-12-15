@@ -6,6 +6,17 @@ import { escapeHTML, formatDate, getErrorMessage } from "./utils.js";
 
 const app = document.querySelector("#app");
 
+// GitHub Pages 项目路径
+const BASE = "/tongye-fandom-journal/";
+
+function entryUrl(id) {
+  return `${BASE}entry.html?id=${encodeURIComponent(id)}`;
+}
+
+function editorUrl() {
+  return `${BASE}editor.html`;
+}
+
 async function init() {
   if (!supabase) {
     app.innerHTML = shell(`
@@ -31,7 +42,8 @@ async function init() {
   let myEntries = [];
 
   if (user) {
-    const { data, error } = await supabase.from("entries")
+    const { data, error } = await supabase
+      .from("entries")
       .select("id,title,content,entry_type,fandom,visibility,status,created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
@@ -56,18 +68,32 @@ async function init() {
         · ${entry.visibility === "public" ? "公开" : "私密"}
         · ${entry.status === "published" ? "已发布" : "草稿"}
       </p>
+
       <h2>
-        <a href="/entry.html?id=${encodeURIComponent(entry.id)}">
+        <a href="${entryUrl(entry.id)}">
           ${escapeHTML(entry.title)}
         </a>
       </h2>
+
       <p>${escapeHTML((entry.content || "").slice(0, 150))}</p>
       <time>${formatDate(entry.created_at)}</time>
-      <p><a class="read-more" href="/entry.html?id=${encodeURIComponent(entry.id)}">查看作品 →</a></p>
+
+      <p>
+        <a class="read-more" href="${entryUrl(entry.id)}">
+          查看作品 →
+        </a>
+      </p>
+
+      <p>
+        <a class="read-more" href="${BASE}editor.html?id=${encodeURIComponent(entry.id)}">
+          编辑作品
+        </a>
+      </p>
     </article>
   `).join("");
 
-  const { data: publicEntries, error: publicError } = await supabase.from("entries")
+  const { data: publicEntries, error: publicError } = await supabase
+    .from("entries")
     .select("id,user_id,title,content,entry_type,fandom,pairing,created_at")
     .eq("visibility", "public")
     .eq("status", "published")
@@ -88,16 +114,21 @@ async function init() {
   let authors = [];
 
   if (ids.length) {
-    const { data } = await supabase.from("public_profiles")
+    const { data } = await supabase
+      .from("public_profiles")
       .select("id,nickname,avatar_url")
       .in("id", ids);
+
     authors = data || [];
   }
 
-  const authorMap = new Map(authors.map(item => [item.id, item]));
+  const authorMap = new Map(
+    authors.map(item => [item.id, item])
+  );
 
   const publicCards = (publicEntries || []).map(entry => {
     const author = authorMap.get(entry.user_id);
+
     return `
       <article class="entry-card">
         <div class="author-line">
@@ -105,18 +136,25 @@ async function init() {
           <span>${escapeHTML(author?.nickname || "同页创作者")}</span>
           <time>${formatDate(entry.created_at)}</time>
         </div>
+
         <p class="eyebrow">
           ${escapeHTML(entry.entry_type || "记录")}
           ${entry.fandom ? " · " + escapeHTML(entry.fandom) : ""}
         </p>
+
         <h2>
-          <a href="/entry.html?id=${encodeURIComponent(entry.id)}">
+          <a href="${entryUrl(entry.id)}">
             ${escapeHTML(entry.title)}
           </a>
         </h2>
+
         ${entry.pairing ? `<p class="small-muted">${escapeHTML(entry.pairing)}</p>` : ""}
+
         <p>${escapeHTML((entry.content || "").slice(0, 150))}</p>
-        <a class="read-more" href="/entry.html?id=${encodeURIComponent(entry.id)}">阅读记录 →</a>
+
+        <a class="read-more" href="${entryUrl(entry.id)}">
+          阅读记录 →
+        </a>
       </article>
     `;
   }).join("");
@@ -133,7 +171,9 @@ async function init() {
         <div class="empty-state">
           <h2>还没有作品</h2>
           <p>写下第一篇记录，让它留在你的档案里。</p>
-          <a class="button primary" href="/editor.html">写一篇</a>
+          <a class="button primary" href="${editorUrl()}">
+            写一篇
+          </a>
         </div>
       `}
     </section>
