@@ -1,23 +1,31 @@
+
 import { escapeHTML } from "./utils.js";
+
+const base = import.meta.env.BASE_URL;
+
+function page(path = "") {
+  return `${base}${path}`;
+}
 
 export function header(active = "") {
   const links = [
-    ["首页", "/", "home"],
-    ["公开档案", "/archive.html", "archive"],
-    ["我的作品", "/archive.html#my-entries", "my-entries"],
-    ["我的收藏", "/bookmarks.html", "bookmarks"],
-    ["写一篇", "/editor.html", "editor"],
-    ["个人资料", "/profile.html", "profile"]
+    ["首页", page(), "home"],
+    ["公开档案", page("archive.html"), "archive"],
+    ["我的作品", page("archive.html#my-entries"), "my-entries"],
+    ["我的收藏", page("bookmarks.html"), "bookmarks"],
+    ["写一篇", page("editor.html"), "editor"],
+    ["个人资料", page("profile.html"), "profile"]
   ];
+
   return `
     <header class="site-header">
-      <a class="brand" href="/" aria-label="同页首页">
+      <a class="brand" href="${page()}" aria-label="同页首页">
         <span class="brand-mark">同</span><span>同页 <small>FANDOM JOURNAL</small></span>
       </a>
       <nav>${links.map(([label, href, key]) =>
         `<a class="${active === key ? "active" : ""}" href="${href}">${label}</a>`
       ).join("")}</nav>
-      <a class="header-login" href="/auth.html">登录 / 注册</a>
+      <a class="header-login" href="${page("auth.html")}">登录 / 注册</a>
     </header>`;
 }
 
